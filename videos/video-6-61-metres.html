@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#070a12;font-family:-apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;color:#e8ecf4}
+  body::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 700px at 50% 60%,rgba(107,140,255,.08),transparent 70%)}
+  .eyebrow{position:absolute;top:96px;left:96px;font-size:26px;letter-spacing:.34em;color:#7d8aa5;text-transform:uppercase;font-weight:500}
+  .claim{position:absolute;top:160px;left:96px;right:96px;font-size:60px;font-weight:600;line-height:1.25;color:#cdd5e4}
+  .claim q{quotes:'\201C' '\201D';font-style:italic}
+  #strike{position:absolute;top:208px;left:92px;height:5px;background:#f45e5e;border-radius:3px;box-shadow:0 0 14px rgba(244,94,94,.8)}
+  svg{position:absolute;top:400px;left:40px}
+  .big{position:absolute;top:1000px;left:0;right:0;text-align:center;font-weight:200;font-size:190px;letter-spacing:-.03em;color:#f4766e;font-variant-numeric:tabular-nums;text-shadow:0 0 50px rgba(244,94,94,.3)}
+  .big small{font-size:70px;font-weight:300;color:#8b97b0}
+  .verdict{position:absolute;top:1215px;left:0;right:0;text-align:center;font-size:30px;letter-spacing:.24em;text-transform:uppercase;color:#4ade80}
+  .mapline{stroke:rgba(107,140,255,.14);stroke-width:1.5}
+</style></head><body>
+<div class="eyebrow">Numbers are sacred · 07</div>
+<div class="claim">The agent wrote: <q>the pins are within a metre of each other</q></div>
+<div id="strike"></div>
+<svg width="1000" height="560" viewBox="0 0 1000 560">
+  <g id="grid"></g>
+  <path id="road1" d="M60,420 C300,380 620,430 950,340" fill="none" stroke="rgba(139,151,176,.35)" stroke-width="10" stroke-linecap="round"/>
+  <path id="road2" d="M200,60 C260,220 240,380 300,540" fill="none" stroke="rgba(139,151,176,.25)" stroke-width="7" stroke-linecap="round"/>
+  <line id="measure" x1="310" y1="300" stroke="#f45e5e" stroke-width="4" stroke-dasharray="14 10"/>
+  <g id="pinA" transform="translate(310,300)"><path d="M0,0 C-22,-34 -22,-62 0,-62 C22,-62 22,-34 0,0 Z" fill="#6b8cff"/><circle cx="0" cy="-44" r="9" fill="#070a12"/></g>
+  <g id="pinB" transform="translate(760,210)"><path d="M0,0 C-22,-34 -22,-62 0,-62 C22,-62 22,-34 0,0 Z" fill="#6b8cff"/><circle cx="0" cy="-44" r="9" fill="#070a12"/></g>
+</svg>
+<div class="big" id="dist">0<small> m</small></div>
+<div class="verdict" id="verdict">exit guard: sentence dropped</div>
+<script>
+const T=parseFloat(new URLSearchParams(location.search).get('t')||0), D=3.4, p=(T%D)/D;
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x), seg=(a,b)=>E((p-a)/(b-a));
+// faint map grid
+const g=document.getElementById('grid'),NS='http://www.w3.org/2000/svg';
+for(let i=0;i<=10;i++){const l=document.createElementNS(NS,'line');l.setAttribute('x1',i*100);l.setAttribute('y1',0);l.setAttribute('x2',i*100);l.setAttribute('y2',560);l.setAttribute('class','mapline');g.appendChild(l);
+  const h=document.createElementNS(NS,'line');h.setAttribute('x1',0);h.setAttribute('y1',i*56);h.setAttribute('x2',1000);h.setAttribute('y2',i*56);h.setAttribute('class','mapline');g.appendChild(h);}
+// measured line draws 0.12->0.55, counter follows
+const u=seg(.12,.55);
+const mx=310+(760-310)*u, my=300+(210-300)*u;
+const m=document.getElementById('measure'); m.setAttribute('x2',mx); m.setAttribute('y2',my);
+document.getElementById('dist').innerHTML=Math.round(61*u)+'<small> m</small>';
+// strike the claim 0.6->0.75 (strike the quoted span area: ~560px wide starting x 330)
+const s=document.getElementById('strike'); const w=560*seg(.6,.75);
+s.style.width=w+'px'; s.style.left='330px'; s.style.top='300px';
+// verdict appears 0.78->0.9
+document.getElementById('verdict').style.opacity=seg(.78,.9);
+// pins pulse subtly, cyclic
+const pulse=1+.05*Math.sin(p*2*Math.PI*2);
+document.getElementById('pinA').setAttribute('transform',`translate(310,300) scale(${pulse})`);
+document.getElementById('pinB').setAttribute('transform',`translate(760,210) scale(${pulse})`);
+// end fade to loop
+document.body.style.opacity=p>.93?(1-E((p-.93)/.07)).toFixed(2):1;
+</script></body></html>

@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><title>61 metres</title>
+<link rel="stylesheet" href="../fonts.css"><link rel="stylesheet" href="base.css">
+<style>
+.ans{position:absolute;left:72px;right:72px;top:470px;border:1px solid var(--line-2);border-radius:10px;background:rgba(12,15,26,.92);padding:30px 34px;font-size:32px;line-height:1.5;color:var(--ink-2)}
+.ans .k{font:500 20px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px}
+.ans p{position:relative;overflow:hidden}
+.ans .bad{color:var(--ink)}
+.ans .strike{position:absolute;left:0;top:50%;height:4px;background:var(--red);box-shadow:0 0 12px rgba(242,114,106,.8);border-radius:2px}
+.checks{position:absolute;left:72px;right:72px;top:860px;border-top:1px solid var(--line-2)}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);font-size:30px;color:var(--ink)}
+.ck small{display:block;font-size:24px;color:var(--ink-3);margin-top:4px}
+</style></head><body>
+<div class="glow"></div>
+<svg class="stage" width="1080" height="1350">
+  <g id="map">
+    <g id="grid"></g>
+    <path d="M40,860 C300,820 640,880 1040,770" fill="none" stroke="rgba(139,151,176,.35)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M250,470 C310,620 290,800 350,980" fill="none" stroke="rgba(139,151,176,.25)" stroke-width="8" stroke-linecap="round"/>
+    <line id="measure" x1="330" y1="720" x2="330" y2="720" stroke="#f2726a" stroke-width="5" stroke-dasharray="16 12"/>
+    <g id="pinA" transform="translate(330,720)"><path d="M0,0 C-26,-40 -26,-74 0,-74 C26,-74 26,-40 0,0 Z" fill="#6f93ff"/><circle cx="0" cy="-52" r="11" fill="#07090f"/></g>
+    <g id="pinB" transform="translate(790,620)"><path d="M0,0 C-26,-40 -26,-74 0,-74 C26,-74 26,-40 0,0 Z" fill="#6f93ff"/><circle cx="0" cy="-52" r="11" fill="#07090f"/></g>
+    <text x="300" y="770" font-family="JetBrains Mono" font-size="22" fill="#a9afc2" letter-spacing="2">LISTING A</text>
+    <text x="760" y="670" font-family="JetBrains Mono" font-size="22" fill="#a9afc2" letter-spacing="2">LISTING B</text>
+  </g>
+</svg>
+
+<div class="beat" id="b1h" style="top:140px"><div class="eyebrow">01 · The answer</div><h1>The agent wrote <em>“within a metre.”</em></h1></div>
+<div class="beat lede" id="b1l" style="top:1040px">“So customers are sent to the right door.” <b>It read as confidence.</b></div>
+
+<div class="beat" id="b2h" style="top:140px"><div class="eyebrow">02 · The measurement</div><h1>The pins were <em class="red">61 metres</em> apart.</h1></div>
+<div class="beat" id="b2n" style="top:1000px"><div class="big" style="color:var(--red)"><span id="dist">0</span><small>m</small></div><div class="sub">Every number it was handed was right. <i>The precision was invented.</i></div></div>
+
+<div class="beat" id="b3h" style="top:140px"><div class="eyebrow">03 · The exit guard</div><h1>Code runs <em>after the model.</em></h1></div>
+<div class="ans" id="ans"><div class="k">Answer · before the user sees it</div>
+  <p>Both listings are live and verified.</p>
+  <p class="bad" id="badp">The pins are within a metre of each other.<span class="strike" id="strike"></span></p>
+  <p>Both show the same opening hours.</p>
+</div>
+<div class="checks" id="checks">
+  <div class="ck" id="c0"><div>Traces to a tool result<small>no tool returned a distance</small></div><span class="tag" id="t0">Checking</span></div>
+  <div class="ck" id="c1"><div>Right referent<small>a figure about A can't ground a claim about A and B</small></div><span class="tag" id="t1">Checking</span></div>
+  <div class="ck" id="c2"><div>Right unit<small>61 is not “within a metre” in any unit</small></div><span class="tag" id="t2">Checking</span></div>
+</div>
+
+<div class="beat" id="b4h" style="top:250px"><div class="eyebrow">04 · The rule</div><div class="closing">Every figure is untrusted <em>until a tool vouches for it.</em></div></div>
+<div class="beat" id="b4n" style="top:860px"><p class="note">Not softened. <b>The sentence is dropped whole.</b></p></div>
+<div class="beat" id="sig" style="top:1140px"></div>
+
+<script src="base.js"></script>
+<script>
+const D = 13, B = [0, 3.0, 6.6, 10.0, D], META = { no: '07', of: '10', series: 'Enterprise agents are hard' };
+const g = $('grid'); for (let i = 0; i <= 10; i++) { el('line', { x1: 40 + i * 100, y1: 470, x2: 40 + i * 100, y2: 980, stroke: 'rgba(107,140,255,.10)', 'stroke-width': 1.5 }, g); el('line', { x1: 40, y1: 470 + i * 51, x2: 1040, y2: 470 + i * 51, stroke: 'rgba(107,140,255,.10)', 'stroke-width': 1.5 }, g); }
+function draw(t, b) {
+  vis('b1h', 0, B[1], t); vis('b1l', .4, B[1], t);
+  $('map').style.opacity = 1 - seg(t, B[2] - .35, B[2]);
+  const pulse = 1 + .05 * Math.sin(t * 2 * Math.PI * .9);
+  $('pinA').setAttribute('transform', `translate(330,720) scale(${pulse})`); $('pinB').setAttribute('transform', `translate(790,620) scale(${pulse})`);
+  vis('b2h', B[1], B[2], t); vis('b2n', B[1] + .2, B[2], t);
+  const u = seg(t, B[1] + .2, B[1] + 2.0);
+  $('measure').setAttribute('x2', 330 + 460 * u); $('measure').setAttribute('y2', 720 - 100 * u);
+  $('dist').textContent = Math.round(61 * u);
+  vis('b3h', B[2], B[3], t); vis('ans', B[2] + .1, B[3], t); vis('checks', B[2] + .3, B[3], t);
+  for (let i = 0; i < 3; i++) { const f = t > B[2] + .8 + i * .4; $('t' + i).className = 'tag ' + (f ? 'red' : 'blue'); $('t' + i).textContent = f ? 'Fail' : 'Checking'; }
+  const s = seg(t, B[2] + 2.1, B[2] + 2.5); $('strike').style.width = (s * 100) + '%';
+  $('badp').style.color = s > .99 ? 'var(--red)' : ''; $('badp').style.opacity = 1 - .6 * seg(t, B[2] + 2.7, B[2] + 3.0);
+  vis('b4h', B[3], D - .05, t); vis('b4n', B[3] + .7, D - .05, t); vis('sig', B[3] + 1.4, D - .05, t);
+}
+boot();
+</script></body></html>

@@ -1,0 +1,189 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>Automation vs agentic</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root{
+  --bg:#07090f; --line:#1f2433; --line-2:#2b3144;
+  --ink:#eef0f6; --ink-2:#a9afc2; --ink-3:#6f7790;
+  --accent:#8ea6ff; --blue:#6f93ff; --green:#52c98f; --red:#f2726a; --amber:#f0a63c;
+  --sans:"Hanken Grotesk",-apple-system,sans-serif;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.glow{position:absolute;inset:0;background:radial-gradient(60% 45% at 72% 52%,rgba(111,147,255,.16),transparent 72%),radial-gradient(50% 40% at 10% 96%,rgba(150,110,255,.09),transparent 70%)}
+.bar{position:absolute;left:0;top:0;height:4px;background:var(--accent);box-shadow:0 0 14px rgba(142,166,255,.7)}
+.top{position:absolute;top:44px;left:72px;right:72px;display:flex;justify-content:space-between;align-items:baseline}
+.brand{font-size:26px;font-weight:500;letter-spacing:-.005em}
+.brand span{color:var(--ink-3);font-weight:400;margin-left:14px}
+.count{font:500 22px var(--mono);letter-spacing:.14em;color:var(--ink-3)}
+.count b{color:var(--ink);font-weight:500}
+.beat{position:absolute;left:72px;right:72px}
+.eyebrow{font:500 24px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font-weight:300;font-size:92px;line-height:1.02;letter-spacing:-.035em;margin-top:22px;text-wrap:balance}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.01em;color:var(--accent);font-size:1.1em}
+h1 em.red{color:var(--red)}
+.lede{color:var(--ink-2);font-size:36px;line-height:1.42;letter-spacing:-.01em;max-width:36ch}
+.lede b{color:var(--ink);font-weight:500}
+.mono{font:500 24px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.mono b{color:var(--ink);font-weight:500}
+.big{font-weight:200;font-size:132px;line-height:1;letter-spacing:-.045em;color:var(--red);font-variant-numeric:tabular-nums}
+.sub{margin-top:14px;color:var(--ink-2);font-size:28px;line-height:1.4;max-width:34ch}
+.sub i{font-style:normal;color:var(--ink-3)}
+.closing{font-weight:200;font-size:104px;line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+.closing em{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--accent);letter-spacing:-.01em;font-size:1.08em}
+.note{color:var(--ink-2);font-size:32px;line-height:1.45;padding-left:24px;border-left:2px solid var(--line-2)}
+.note b{color:var(--ink);font-weight:500}
+.sig{display:flex;align-items:center;gap:18px;padding-top:28px;border-top:1px solid var(--line-2)}
+.sig .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.sig .n{font-size:30px;font-weight:500}
+.sig .s{font:500 22px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+svg#stage{position:absolute;left:0;top:0}
+.chip{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 20px;border:1px solid var(--line-2);border-radius:99px;background:rgba(12,15,26,.94);font-size:26px;color:var(--ink);white-space:nowrap;transform:translateY(-50%)}
+.chip::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
+.chip.red{color:var(--red)} .chip.amber{color:var(--amber)}
+.chip span{color:var(--ink)}
+.rail{position:absolute;left:72px;bottom:44px;display:flex;gap:10px}
+.rail i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line-2)}
+.rail i.on{background:var(--accent);width:64px}
+</style></head><body>
+<div class="glow"></div>
+<svg id="stage" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <g id="track"></g><g id="edges"></g><g id="route"></g><g id="nodes"></g><g id="fx"></g>
+</svg>
+<div class="bar" id="bar"></div>
+<header class="top"><div class="brand">Anirudh Syal<span>Enterprise agents are hard</span></div><div class="count"><b>01</b> / 10</div></header>
+
+<!-- beat 1 -->
+<div class="beat" id="b1h" style="top:140px"><div class="eyebrow">01 · Automation</div><h1>Automation <em>repeats</em>.</h1></div>
+<div class="beat mono" id="b1m" style="top:620px">Run <b id="runs">1,248</b> · same path · same result</div>
+<div class="beat lede" id="b1l" style="top:1090px">One path. Tested once. <b>Trusted for a year.</b></div>
+<!-- beat 2 -->
+<div class="beat" id="b2h" style="top:140px"><div class="eyebrow">02 · Agency</div><h1>An agent <em>decides</em>.</h1></div>
+<div class="beat lede" id="b2l" style="top:1090px">It reads your data, picks a path, spends per decision and <b>writes in its own words.</b></div>
+<!-- beat 3 -->
+<div class="beat" id="b3h" style="top:140px"><div class="eyebrow">03 · The cost</div><h1>Every branch is a <em class="red">new way to fail</em>.</h1></div>
+<div class="beat" id="b3s" style="top:1030px"><div class="big" id="pct">41–87%</div><div class="sub">failure rates, leading multi-agent systems <i>· Cemri et al., 2025</i></div></div>
+<!-- beat 4 -->
+<div class="beat" id="b4h" style="top:300px"><div class="eyebrow">04 · The lesson</div><div class="closing" style="margin-top:30px">The model was rarely the problem. <em>The system around it was.</em></div></div>
+<div class="beat" id="b4n" style="top:900px"><p class="note">What broke, and what we built instead. <b>One war story a week.</b></p></div>
+<div class="beat" id="b4s" style="top:1140px"><div class="sig"><i class="dot"></i><span class="n">Anirudh Syal</span><span class="s">Enterprise agents are hard · 01 / 10</span></div></div>
+
+<div id="chips"></div>
+<nav class="rail" id="rail"><i></i><i></i><i></i><i></i></nav>
+
+<script>
+'use strict';
+const D=13, NS='http://www.w3.org/2000/svg';
+const B=[0,3.0,6.6,10.0,D];            // beat starts
+const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const seg=(t,a,b)=>E((t-a)/(b-a));
+const $=id=>document.getElementById(id);
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+
+/* ── tree: root -> 3 -> 9 -> 18 -> 36 leaves ─────────────────── */
+const Y0=700, Y1=1030, XS=[120,330,540,750,960], FAN=[3,3,2,2];
+let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const levels=[[{x:XS[0],y:(Y0+Y1)/2,kids:[]}]];
+for(let L=1;L<5;L++){
+  const prev=levels[L-1], n=prev.length*FAN[L-1], row=[];
+  prev.forEach(p=>{for(let k=0;k<FAN[L-1];k++){const c={x:XS[L],y:0,kids:[],parent:p};p.kids.push(c);row.push(c);}});
+  row.forEach((c,i)=>{c.y=Y0+(Y1-Y0)*(n===1?.5:i/(n-1))+(L<4?(rnd()-.5)*14:0);});
+  levels.push(row);
+}
+const edges=[];
+levels.forEach((row,L)=>row.forEach(c=>{if(c.parent)edges.push({a:c.parent,b:c,L,line:el('line',{'stroke-width':2.5,'stroke-linecap':'round'},$('edges'))});}));
+const allNodes=levels.flat();
+allNodes.forEach(n=>{n.c=el('circle',{cx:n.x,cy:n.y,r:levels[4].includes(n)?6:8,'stroke-width':2.5},$('nodes'));});
+const leaves=levels[4];
+
+/* failure surfaces pinned to four leaves */
+const FAILS=[
+  {i:3,  cls:'red',   txt:'Right data, <span>wrong words</span>'},
+  {i:13, cls:'amber', txt:'Passes 100 tests, <span>fails the 101st</span>'},
+  {i:22, cls:'amber', txt:'$0.008 warm, <span>70× cold</span>'},
+  {i:32, cls:'red',   txt:'Fluent, confident, <span>wrong</span>'},
+];
+FAILS.forEach(f=>{const d=document.createElement('div');d.className='chip '+f.cls;d.innerHTML=f.txt;$('chips').appendChild(d);f.d=d;f.n=leaves[f.i];});
+
+/* agent routes: a new one every 1.15 s */
+function route(k){let s=(k*7919+13)%2147483647||1;const r=()=>(s=(s*16807)%2147483647)/2147483647;const p=[levels[0][0]];while(p[p.length-1].kids.length){const ks=p[p.length-1].kids;p.push(ks[Math.floor(r()*ks.length)]);}return p;}
+
+/* automation track */
+const TY=(Y0+Y1)/2;
+el('line',{x1:120,y1:TY,x2:960,y2:TY,stroke:'#3a4358','stroke-width':4,'stroke-linecap':'round'},$('track'));
+el('circle',{cx:120,cy:TY,r:10,fill:'#28324a',stroke:'#6f7790','stroke-width':2.5},$('track'));
+el('circle',{cx:960,cy:TY,r:10,fill:'#28324a',stroke:'#6f7790','stroke-width':2.5},$('track'));
+const runDots=[0,1,2,3,4].map(()=>el('circle',{r:9,fill:'#c9cfdf',cy:TY},$('track')));
+const ticks=[0,1,2,3,4,5,6,7].map(i=>el('text',{x:990,y:TY-112+i*32,fill:'#52c98f','font-family':'JetBrains Mono','font-size':22},$('track')));
+
+const routeLine=el('polyline',{fill:'none',stroke:'#8ea6ff','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',style:'filter:drop-shadow(0 0 10px rgba(142,166,255,.85))'},$('route'));
+const agent=el('circle',{r:13,fill:'#8ea6ff',style:'filter:drop-shadow(0 0 16px rgba(142,166,255,1))'},$('route'));
+const rings=FAILS.map(()=>el('circle',{fill:'none','stroke-width':2.5},$('fx')));
+
+function vis(id,a,b,t){ // fade + rise in at a, out at b
+  const i=a<=0?1:seg(t,a,a+.45), o=b>=D?1:1-seg(t,b-.35,b), v=Math.min(i,o);
+  const e=$(id); e.style.opacity=v; e.style.transform=`translateY(${(1-i)*14}px)`;
+}
+
+function render(T){
+  const t=((T%D)+D)%D;
+  $('bar').style.width=(t/D*1080)+'px';
+  const beat=t<B[1]?0:t<B[2]?1:t<B[3]?2:3;
+  [...$('rail').children].forEach((r,i)=>r.className=i===beat?'on':'');
+  // copy
+  vis('b1h',0,B[1],t); vis('b1m',0,B[1],t); vis('b1l',0,B[1],t);
+  vis('b2h',B[1],B[2],t); vis('b2l',B[1]+.3,B[2],t);
+  vis('b3h',B[2],B[3],t); vis('b3s',B[2]+.5,B[3],t);
+  vis('b4h',B[3]+.2,D-.05,t); vis('b4n',B[3]+.9,D-.05,t); vis('b4s',B[3]+1.4,D-.05,t);
+  $('runs').textContent=(1248+Math.floor(t*11)).toLocaleString('en-US');
+  const p=Math.min(1,seg(t,B[2]+.5,B[2]+1.6)); $('pct').textContent='41–'+Math.round(41+46*p)+'%';
+
+  // beat 1: identical runs along one track; fades as the tree grows
+  const trackA=1-seg(t,B[1]-.1,B[1]+.5);
+  $('track').style.opacity=trackA;
+  runDots.forEach((d,i)=>{const u=((t*0.62)+i/5)%1; d.setAttribute('cx',120+840*u); d.setAttribute('opacity',Math.min(1,u*8,(1-u)*8));});
+  ticks.forEach((k,i)=>{k.textContent=(t*3.1)%8>i?'✓':'';});
+
+  // beat 2+: the tree grows level by level from the same root
+  const g=seg(t,B[1]+.05,B[1]+1.5)*4;
+  const dim=beat===2?.55:beat===3?1-seg(t,B[3],B[3]+.6):1;
+  edges.forEach(e=>{const u=Math.max(0,Math.min(1,g-(e.L-1)));
+    e.line.setAttribute('x1',e.a.x);e.line.setAttribute('y1',e.a.y);
+    e.line.setAttribute('x2',e.a.x+(e.b.x-e.a.x)*u);e.line.setAttribute('y2',e.a.y+(e.b.y-e.a.y)*u);
+    e.line.setAttribute('stroke',`rgba(142,166,255,${(.34*dim).toFixed(3)})`);e.line.setAttribute('opacity',u>0?1:0);});
+  levels.forEach((row,L)=>row.forEach(n=>{const on=Math.max(0,Math.min(1,g-L+1+ (L===0?1:0)));
+    n.c.setAttribute('fill','#1a2133');n.c.setAttribute('stroke',`rgba(142,166,255,${(.75*dim).toFixed(3)})`);n.c.setAttribute('opacity',(L===0?(t>=B[1]-.1?1:0):on)*(beat===3?dim:1));}));
+
+  // agent walks a fresh route each turn (beats 2-3)
+  const live=t>=B[1]+1.2&&t<B[2]+.5, ra=live?(1-seg(t,B[2],B[2]+.5)):0;
+  if(live){
+    const k=Math.floor((t-B[1]-1.2)/1.15), q=((t-B[1]-1.2)/1.15)%1, r=route(k+(beat===2?3:0));
+    const pos=E(Math.min(1,q/.8))*4, si=Math.min(3,Math.floor(pos)), f=pos-si;
+    const a=r[si], b=r[si+1], x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f;
+    const pts=r.slice(0,si+1).map(n=>n.x+','+n.y); pts.push(x+','+y);
+    routeLine.setAttribute('points',pts.join(' '));
+    agent.setAttribute('cx',x); agent.setAttribute('cy',y);
+  }
+  $('route').style.opacity=ra;
+
+  // beat 3: four leaves fail, each with its surface named
+  FAILS.forEach((f,i)=>{
+    const s=seg(t,B[2]+.3+i*.42,B[2]+.75+i*.42)*(1-seg(t,B[3]-.3,B[3]+.1));
+    const col=f.cls==='red'?'#f2726a':'#f0a63c';
+    if(s>0){f.n.c.setAttribute('fill',col);f.n.c.setAttribute('stroke',col);f.n.c.setAttribute('opacity',1);f.n.c.setAttribute('r',6+5*s);}
+    const rp=((t-B[2])*1.1+i*.25)%1;
+    rings[i].setAttribute('cx',f.n.x);rings[i].setAttribute('cy',f.n.y);rings[i].setAttribute('r',12+30*rp);
+    rings[i].setAttribute('stroke',col);rings[i].setAttribute('opacity',(s*(1-rp)).toFixed(3));
+    f.d.style.opacity=s; f.d.style.top=f.n.y+'px'; f.d.style.right=(1080-f.n.x+34)+'px';
+    f.d.style.transform=`translateY(-50%) translateX(${(1-s)*-16}px)`;
+  });
+
+  // seamless loop: last 0.3 s dissolves to the cover frame
+}
+window.render=render;
+const q=new URLSearchParams(location.search).get('t');
+render(q==null?0:parseFloat(q));
+if(q==null&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const s0=performance.now();(function loop(n){render((n-s0)/1000);requestAnimationFrame(loop);})(s0);}
+</script></body></html>

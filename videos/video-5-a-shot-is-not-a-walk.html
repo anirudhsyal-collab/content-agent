@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#070a12;font-family:-apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;color:#e8ecf4}
+  body::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 700px at 70% 35%,rgba(107,140,255,.10),transparent 70%)}
+  .eyebrow{position:absolute;top:96px;left:96px;font-size:26px;letter-spacing:.34em;color:#7d8aa5;text-transform:uppercase;font-weight:500}
+  h1{position:absolute;top:150px;left:96px;font-size:80px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+  h1 .acc{color:#6b8cff}
+  .panel{position:absolute;width:420px;height:560px;top:400px;border-radius:20px;border:2px solid rgba(139,151,176,.3);background:rgba(16,22,35,.7);overflow:hidden}
+  #left{left:80px}#right{left:580px}
+  .plabel{position:absolute;top:980px;width:420px;text-align:center;font-size:24px;letter-spacing:.26em;text-transform:uppercase;color:#5c6880;font-weight:600}
+  .ctrl{position:absolute;left:40px;width:340px;height:76px;border-radius:12px;border:1.5px solid rgba(139,151,176,.35);background:rgba(28,36,54,.8);display:flex;align-items:center;padding:0 26px;font-size:26px;color:#9aa6bf}
+  .check{margin-left:auto;font-size:30px;font-weight:700}
+  #flash{position:absolute;inset:0;background:#fff;border-radius:18px}
+  #cursor{position:absolute;width:26px;height:26px}
+  .foot{position:absolute;bottom:88px;left:0;right:0;text-align:center;font-size:30px;color:#8b97b0}
+  .foot b{color:#e8ecf4;font-weight:600}
+</style></head><body>
+<div class="eyebrow">Testing agents · 06</div>
+<h1>A screenshot is not a <span class="acc">test</span>.</h1>
+<div class="panel" id="left">
+  <div class="ctrl" style="top:60px">Filter: city</div>
+  <div class="ctrl" style="top:180px">Tab: rankings</div>
+  <div class="ctrl" style="top:300px">Drawer</div>
+  <div class="ctrl" style="top:420px">Copy</div>
+  <div id="flash"></div>
+</div>
+<div class="panel" id="right">
+  <div class="ctrl" style="top:60px">Filter: city<span class="check" id="c0"></span></div>
+  <div class="ctrl" style="top:180px">Tab: rankings<span class="check" id="c1"></span></div>
+  <div class="ctrl" style="top:300px">Drawer<span class="check" id="c2"></span></div>
+  <div class="ctrl" style="top:420px">Copy<span class="check" id="c3"></span></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15 L12 22 L15 21 L12 14 L19 14 Z" fill="#fff" stroke="#070a12" stroke-width="1.5"/></svg>
+</div>
+<div class="plabel" style="left:80px">The shot · looked fine</div>
+<div class="plabel" style="left:580px">The walk · every control clicked</div>
+<div class="foot">Six DONEs passed on screenshots. <b>Every filter was dead.</b> Walk every control, check every outcome.</div>
+<script>
+const T=parseFloat(new URLSearchParams(location.search).get('t')||0), D=3.4, p=(T%D)/D;
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x);
+// left: camera flash early in loop
+const flash=document.getElementById('flash');
+flash.style.opacity=p<.1?(1-E(p/.1))*.9:0;
+// right: cursor visits 4 controls across the loop; checks accumulate then reset via end fade
+const stops=[[300,98],[300,218],[300,338],[300,458]];
+const seg=Math.min(3,Math.floor(p*4.3)), q=Math.min(1,(p*4.3)%1);
+const from=seg===0?[300,20]:stops[seg-1], to=stops[seg];
+const x=from[0]+(to[0]-from[0])*E(q), y=from[1]+(to[1]-from[1])*E(q);
+const cur=document.getElementById('cursor');
+cur.style.left=x+'px'; cur.style.top=y+'px';
+for(let i=0;i<4;i++){const c=document.getElementById('c'+i);
+  const done=(seg>i)||(seg===i&&q>.85);
+  c.textContent=done?'✓':''; c.style.color='#4ade80'; c.style.textShadow='0 0 12px rgba(74,222,128,.7)';}
+// end fade for seamless-ish loop
+document.body.style.opacity=p>.93?(1-E((p-.93)/.07)).toFixed(2):1;
+</script></body></html>

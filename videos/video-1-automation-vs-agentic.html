@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#070a12;font-family:-apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;color:#e8ecf4}
+  body::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 700px at 78% 30%,rgba(99,140,255,.14),transparent 70%),radial-gradient(700px 600px at 20% 80%,rgba(99,140,255,.06),transparent 70%)}
+  .eyebrow{position:absolute;top:96px;left:96px;font-size:26px;letter-spacing:.34em;color:#7d8aa5;text-transform:uppercase;font-weight:500}
+  h1{position:absolute;top:150px;left:96px;font-size:84px;font-weight:650;letter-spacing:-.02em;line-height:1.08}
+  h1 .acc{color:#6b8cff}
+  .panel-label{font-size:24px;letter-spacing:.28em;text-transform:uppercase;fill:#5c6880;font-weight:600}
+  svg{position:absolute;top:360px;left:0}
+  .foot{position:absolute;bottom:88px;left:96px;right:96px;font-size:30px;color:#8b97b0;line-height:1.5}
+  .foot b{color:#e8ecf4;font-weight:600}
+  .hair{position:absolute;bottom:170px;left:96px;right:96px;height:1px;background:rgba(139,151,176,.25)}
+</style></head><body>
+<div class="eyebrow">Enterprise agents · 01</div>
+<h1>Automation repeats.<br>An agent <span class="acc">decides</span>.</h1>
+<svg width="1080" height="760" viewBox="0 0 1080 760">
+  <text class="panel-label" x="150" y="80">Automation</text>
+  <line x1="120" y1="360" x2="470" y2="360" stroke="#3a4358" stroke-width="3"/>
+  <circle id="d1" r="9" fill="#9aa6bf"/>
+  <text class="panel-label" x="640" y="80">Agency</text>
+  <g id="tree" stroke-width="3" fill="none"></g>
+  <g id="nodes"></g>
+  <circle id="d2" r="10" fill="#6b8cff" style="filter:drop-shadow(0 0 14px rgba(107,140,255,.9))"/>
+</svg>
+<div class="hair"></div>
+<div class="foot">One path, tested once &nbsp;·&nbsp; vs &nbsp;·&nbsp; <b>its own path, every turn</b> — every choice a new failure surface</div>
+<script>
+const T=parseFloat(new URLSearchParams(location.search).get('t')||0), D=3.4, p=(T%D)/D;
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x);
+// left dot: simple cyclic travel
+const lp=(p*1.0)%1; const d1=document.getElementById('d1');
+d1.setAttribute('cx',120+350*E(lp)); d1.setAttribute('cy',360);
+// right: branching tree, root (610,360) -> 3 branches -> leaves
+const root=[610,360];
+const mids=[[800,230],[820,360],[800,490]];
+const leaves=[[990,180],[990,280],[990,360],[990,440],[990,540]];
+const edges=[[root,mids[0]],[root,mids[1]],[root,mids[2]],[mids[0],leaves[0]],[mids[0],leaves[1]],[mids[1],leaves[2]],[mids[2],leaves[3]],[mids[2],leaves[4]]];
+const tg=document.getElementById('tree'), ng=document.getElementById('nodes');
+edges.forEach(([a,b],i)=>{
+  const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]);
+  l.setAttribute('stroke','rgba(107,140,255,.35)'); tg.appendChild(l);
+});
+[root,...mids,...leaves].forEach(([x,y])=>{
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',7);
+  c.setAttribute('fill','#28324a');c.setAttribute('stroke','rgba(107,140,255,.6)');c.setAttribute('stroke-width','2');
+  ng.appendChild(c);
+});
+// agent dot picks a different route each loop-third, cyclically; route = root->mid->leaf
+const routes=[[root,mids[0],leaves[1]],[root,mids[1],leaves[2]],[root,mids[2],leaves[4]]];
+const seg=Math.floor(p*3)%3, q=(p*3)%1, r=routes[seg];
+let x,y;
+if(q<.5){const u=E(q/.5); x=r[0][0]+(r[1][0]-r[0][0])*u; y=r[0][1]+(r[1][1]-r[0][1])*u;}
+else{const u=E((q-.5)/.5); x=r[1][0]+(r[2][0]-r[1][0])*u; y=r[1][1]+(r[2][1]-r[1][1])*u;}
+const d2=document.getElementById('d2'); d2.setAttribute('cx',x); d2.setAttribute('cy',y);
+// glow the chosen route's edges
+const chosen=new Set([`${r[0]}${r[1]}`,`${r[1]}${r[2]}`]);
+[...tg.children].forEach((l,i)=>{const [a,b]=edges[i]; if(chosen.has(`${a}${b}`)) {l.setAttribute('stroke','rgba(107,140,255,.95)'); l.style.filter='drop-shadow(0 0 8px rgba(107,140,255,.7))';}});
+</script></body></html>

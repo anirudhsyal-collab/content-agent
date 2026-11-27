@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Money burn</title>
+<link rel="stylesheet" href="../fonts.css"><link rel="stylesheet" href="base.css">
+<style>
+.meter{position:absolute;left:72px;right:72px;top:820px}
+.track{height:18px;border-radius:99px;background:var(--line);position:relative;overflow:visible}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#8ea6ff,#f2726a);box-shadow:0 0 24px rgba(242,114,106,.5)}
+.captick{position:absolute;top:-34px;bottom:-34px;width:0;border-left:3px dashed var(--ink-3)}
+.caplbl{position:absolute;top:-82px;transform:translateX(-50%);font:500 22px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.cards{position:absolute;left:72px;right:72px;top:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{border:1px solid var(--line-2);border-radius:6px;padding:26px;background:rgba(12,15,26,.9)}
+.card .k{font:500 20px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.card .sc{margin-top:18px;height:240px;position:relative;border-bottom:1px solid var(--line-2)}
+.card .sc i{position:absolute;left:30%;right:30%;bottom:0;background:var(--amber);border-radius:4px 4px 0 0;opacity:.85}
+.card .eq{margin-top:16px;font:500 26px var(--mono);color:var(--amber);text-align:center}
+.ledger{position:absolute;left:72px;right:72px;top:960px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-2)}
+.ledger div{padding:18px 18px 0 0;font-size:24px;color:var(--ink-2);line-height:1.35}
+.ledger div+div{padding-left:18px;border-left:1px solid var(--line)}
+.ledger b{display:block;font-weight:200;font-size:64px;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:6px}
+.req{position:absolute;left:72px;top:900px;display:flex;align-items:center;gap:22px}
+.req .run{font:500 26px var(--mono);color:var(--ink-2);border:1px solid var(--line-2);border-radius:6px;padding:14px 20px;background:rgba(12,15,26,.9)}
+</style></head><body>
+<div class="glow red"></div>
+
+<!-- beat 1 -->
+<div class="beat" id="b1h" style="top:140px"><div class="eyebrow">01 · The burn</div><h1>Agent evals. <em class="red">Four days.</em></h1></div>
+<div class="beat" id="b1n" style="top:470px"><div class="big" id="spend" style="color:var(--red)">$0</div><div class="sub">spent on evals while the code was still moving <i>· daily cap $32, written in a doc</i></div></div>
+<div class="meter" id="b1m"><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="beat lede" id="b1l" style="top:1010px">Every fix triggered a full re-run. <b>The cap never fired.</b> It was a sentence.</div>
+<!-- beat 2 -->
+<div class="beat" id="b2h" style="top:140px"><div class="eyebrow">02 · What it bought</div><h1>Three scorecards. <em class="amber">One score.</em></h1></div>
+<div class="cards" id="b2c">
+  <div class="card"><div class="k">Scorecard A</div><div class="sc"><i id="s1"></i></div><div class="eq">same</div></div>
+  <div class="card"><div class="k">Scorecard B</div><div class="sc"><i id="s2"></i></div><div class="eq">same</div></div>
+  <div class="card"><div class="k">Scorecard C</div><div class="sc"><i id="s3"></i></div><div class="eq">same</div></div>
+</div>
+<div class="ledger" id="b2l">
+  <div><b id="l1">$0</b>on three scorecards that agreed with each other</div>
+  <div><b id="l2">0%</b>the ledger under-priced, missing cache reads and writes</div>
+  <div><b id="l3">$0</b>true spend on a day with a $32 cap</div>
+</div>
+<!-- beat 3 -->
+<div class="beat" id="b3h" style="top:140px"><div class="eyebrow">03 · The cap as code</div><h1>A cap in a doc <em class="red">is not a cap.</em></h1></div>
+<div class="beat" id="b3c" style="top:520px"><div class="code"><span class="c">// checked before the request is sent</span><br><span class="k">if</span> (worstCase &gt; cap) <span class="r">refuse</span>()<br><span class="c">// spend read from call records,</span><br><span class="c">// never a hand tally</span></div></div>
+<div class="req" id="b3r"><span class="run">paid run · full suite</span><span class="tag red" id="refused">Refused</span></div>
+<div class="beat lede" id="b3l" style="top:1040px">Free checks first. A paid run must say <b>why the stored answers can't settle it.</b></div>
+<!-- beat 4 -->
+<div class="beat" id="b4h" style="top:250px"><div class="eyebrow">04 · After</div><div class="big" id="final" style="color:var(--green);font-size:230px;margin-top:30px">$1.44</div><div class="closing" style="font-size:76px;margin-top:20px">Four production proof runs. <em>Each one bought a fix.</em></div></div>
+<div class="beat" id="sig" style="top:1140px"></div>
+
+<script src="base.js"></script>
+<script>
+const D = 13, B = [0, 3.0, 6.6, 10.0, D], META = { no: '02', of: '10', series: 'Enterprise agents are hard' };
+function draw(t, b) {
+  vis('b1h', 0, B[1], t); vis('b1n', 0, B[1], t); vis('b1m', 0, B[1], t); vis('b1l', .4, B[1], t);
+  const u = Math.pow(Math.min(1, t / 2.6), 2.2);              // runaway: slow, then fast
+  $('spend').textContent = '$' + fmt(276 * u);
+  $('fill').style.width = (276 / 276 * 100 * u) + '%';
+  vis('b2h', B[1], B[2], t); vis('b2c', B[1] + .2, B[2], t); vis('b2l', B[1] + .6, B[2], t);
+  ['s1', 's2', 's3'].forEach((id, i) => $(id).style.height = (72 * seg(t, B[1] + .3 + i * .25, B[1] + 1.1 + i * .25)) + '%');
+  const c = seg(t, B[1] + .7, B[1] + 2.0);
+  $('l1').textContent = '$' + fmt(112 * c); $('l2').textContent = fmt(27 * c) + '%'; $('l3').textContent = '$' + fmt(42 + 19 * seg(t, B[1] + 2.0, B[1] + 2.6)) ;
+  vis('b3h', B[2], B[3], t); vis('b3c', B[2] + .2, B[3], t); vis('b3l', B[2] + 1.6, B[3], t);
+  const r = vis('b3r', B[2] + .8, B[3], t);
+  const hit = seg(t, B[2] + 1.3, B[2] + 1.5); $('refused').style.opacity = hit; $('refused').style.transform = `scale(${1 + .25 * (1 - hit) * (hit > 0 ? 1 : 0)})`;
+  vis('b4h', B[3] + .1, D - .05, t); vis('sig', B[3] + 1.2, D - .05, t);
+  const f = seg(t, B[3] + .1, B[3] + 1.2); $('final').textContent = '$' + (276 - (276 - 1.44) * f).toFixed(2);
+}
+boot();
+</script></body></html>

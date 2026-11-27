@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#070a12;font-family:-apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;color:#e8ecf4}
+  #wash{position:absolute;inset:0}
+  .eyebrow{position:absolute;top:96px;left:96px;font-size:26px;letter-spacing:.34em;color:#7d8aa5;text-transform:uppercase;font-weight:500}
+  h1{position:absolute;top:150px;left:96px;font-size:76px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+  .big{position:absolute;top:470px;left:0;right:0;text-align:center;font-weight:200;font-size:260px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .sub{position:absolute;top:790px;left:0;right:0;text-align:center;font-size:32px;letter-spacing:.22em;text-transform:uppercase;color:#7d8aa5}
+  #cap{position:absolute;top:900px;left:50%;transform:translateX(-50%);padding:22px 54px;border:2px solid #4ade80;border-radius:14px;font-family:"SF Mono",Menlo,monospace;font-size:34px;color:#4ade80;letter-spacing:.06em;background:rgba(74,222,128,.07);box-shadow:0 0 40px rgba(74,222,128,.25)}
+  .foot{position:absolute;bottom:88px;left:96px;right:96px;font-size:30px;color:#8b97b0;line-height:1.5;text-align:center}
+  .foot b{color:#e8ecf4;font-weight:600}
+</style></head><body>
+<div id="wash"></div>
+<div class="eyebrow">Enterprise agents · 02</div>
+<h1>A cap in a document<br>is not a cap.</h1>
+<div class="big" id="num">$0.00</div>
+<div class="sub" id="sub">eval spend · 4 days</div>
+<div id="cap">if (worstCase > cap) refuse()</div>
+<div class="foot" id="foot">The same proofs, with the cap as code: <b>$1.44</b></div>
+<script>
+const T=parseFloat(new URLSearchParams(location.search).get('t')||0), D=3.4, p=(T%D)/D;
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x), seg=(a,b)=>E((p-a)/(b-a));
+const num=document.getElementById('num'), sub=document.getElementById('sub'),
+      cap=document.getElementById('cap'), wash=document.getElementById('wash'), foot=document.getElementById('foot');
+const fadeTail=p>.92?1-E((p-.92)/.08):1; // crossfade to loop
+document.body.style.opacity=fadeTail;
+if(p<.48){ // burn: 0 -> 276, red rising
+  const u=seg(0,.48), v=Math.pow(u,1.6)*276;
+  num.textContent='$'+v.toFixed(2);
+  const r=Math.round(100+140*u);
+  num.style.color=`rgb(${r+80},${170-90*u},${160-100*u})`;
+  num.style.textShadow=`0 0 ${60*u}px rgba(244,94,94,${.5*u})`;
+  wash.style.background=`radial-gradient(900px 800px at 50% 45%,rgba(244,94,94,${.16*u}),transparent 70%)`;
+  cap.style.opacity=0; foot.style.opacity=0;
+}else if(p<.56){ // slam
+  num.textContent='$276.00'; num.style.color='#f45e5e'; num.style.textShadow='0 0 60px rgba(244,94,94,.5)';
+  wash.style.background='radial-gradient(900px 800px at 50% 45%,rgba(244,94,94,.16),transparent 70%)';
+  const u=seg(.48,.56);
+  cap.style.opacity=u; cap.style.transform=`translateX(-50%) scale(${1.25-.25*u})`;
+  foot.style.opacity=0;
+}else{ // settle to $1.44 green
+  const u=seg(.56,.78), v=276-(276-1.44)*u;
+  num.textContent='$'+v.toFixed(2);
+  num.style.color=u<1?'#f4a65e':'#4ade80';
+  if(u>=1){num.style.color='#4ade80';num.style.textShadow='0 0 70px rgba(74,222,128,.45)';}
+  else num.style.textShadow='none';
+  wash.style.background=`radial-gradient(900px 800px at 50% 45%,rgba(74,222,128,${.14*u}),transparent 70%)`;
+  cap.style.opacity=1; cap.style.transform='translateX(-50%) scale(1)';
+  sub.textContent=u>=.9?'four production proofs':'eval spend · 4 days';
+  foot.style.opacity=seg(.72,.85);
+}
+</script></body></html>

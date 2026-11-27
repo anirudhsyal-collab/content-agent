@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><title>A shot is not a walk</title>
+<link rel="stylesheet" href="../fonts.css"><link rel="stylesheet" href="base.css">
+<style>
+.ui{position:absolute;left:72px;right:72px;top:470px;height:470px;border:1px solid var(--line-2);border-radius:10px;background:rgba(12,15,26,.92);overflow:hidden}
+.ui .bar2{display:flex;gap:12px;padding:24px 26px;border-bottom:1px solid var(--line)}
+.ui .f{font-size:24px;padding:10px 20px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-2)}
+.ui .f.on{border-color:var(--accent);color:var(--ink);background:rgba(142,166,255,.14)}
+.ui .row{display:grid;grid-template-columns:1fr 160px 120px;gap:12px;padding:17px 26px;border-bottom:1px solid var(--line);font-size:24px;color:var(--ink-2)}
+.ui .row b{font-weight:500;color:var(--ink)}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+.stamp{position:absolute;right:26px;top:28px}
+.cursor{position:absolute;width:34px;height:44px;z-index:5;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.walk{position:absolute;left:72px;right:72px;top:470px;border-top:1px solid var(--line-2)}
+.wr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);font-size:32px;color:var(--ink-3)}
+.wr .ic{width:30px;height:30px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;font:600 18px var(--mono);color:transparent}
+.wr.on{color:var(--ink)} .wr.on .ic{border-color:var(--green);background:rgba(82,201,143,.18);color:var(--green)}
+.wr .r{font:500 22px var(--mono);letter-spacing:.08em;color:var(--ink-3)} .wr.on .r{color:var(--green)}
+.wr.cur{background:linear-gradient(90deg,rgba(142,166,255,.10),transparent)}
+</style></head><body>
+<div class="glow"></div>
+
+<div class="beat" id="b1h" style="top:140px"><div class="eyebrow">01 · How it passed</div><h1>Six DONEs. <em>Six screenshots.</em></h1></div>
+<div class="ui" id="ui">
+  <div class="bar2"><span class="f on" id="fa">All</span><span class="f" id="fb">Delhi</span><span class="f" id="fc">Mumbai</span><span class="f" id="fd">Pune</span></div>
+  <div class="row"><b>Store 0142</b><span>Delhi</span><span>Live</span></div>
+  <div class="row"><b>Store 0388</b><span>Mumbai</span><span>Live</span></div>
+  <div class="row"><b>Store 0517</b><span>Pune</span><span>Review</span></div>
+  <div class="row"><b>Store 0623</b><span>Delhi</span><span>Live</span></div>
+  <div class="row"><b>Store 0790</b><span>Mumbai</span><span>Live</span></div>
+  <span class="tag green stamp" id="stamp">Done · 1 of 6</span>
+  <div class="flash" id="flash"></div>
+</div>
+<svg class="cursor" id="cur" viewBox="0 0 34 44"><path d="M2 2 L2 36 L11 28 L17 42 L23 39 L17 26 L30 26 Z" fill="#eef0f6" stroke="#07090f" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<div class="beat lede" id="b1l" style="top:1010px">Every screenshot looked right. <b>None of them clicked a filter.</b></div>
+
+<div class="beat" id="b2h" style="top:140px"><div class="eyebrow">02 · What a click found</div><h1>Every filter <em class="red">was dead.</em></h1></div>
+<div class="beat" id="b2c" style="top:990px"><div class="code" style="font-size:28px;padding:22px 26px"><span class="c">// the filter hid each row</span><br>row.hidden = <span class="k">true</span><br><span class="c">// one CSS rule quietly won</span><br>.row { display: <span class="r">grid</span> }</div></div>
+<span class="tag red" id="dead" style="position:absolute;right:98px;top:500px">Nothing changed</span>
+
+<div class="beat" id="b3h" style="top:140px"><div class="eyebrow">03 · The walk</div><h1>Click <em class="green">every control.</em></h1></div>
+<div class="walk" id="walk">
+  <div class="wr" id="w0"><span class="ic">✓</span><span>Filter · every value</span><span class="r">rows change</span></div>
+  <div class="wr" id="w1"><span class="ic">✓</span><span>Tab · every tab</span><span class="r">view changes</span></div>
+  <div class="wr" id="w2"><span class="ic">✓</span><span>Drawer · open and close</span><span class="r">opens, closes</span></div>
+  <div class="wr" id="w3"><span class="ic">✓</span><span>Copy</span><span class="r">clipboard set</span></div>
+  <div class="wr" id="w4"><span class="ic">✓</span><span>At 1440 px and 390 px</span><span class="r">both widths</span></div>
+</div>
+<div class="beat lede" id="b3l" style="top:1060px">A script in a real browser. <b>It checks what each click did.</b></div>
+
+<div class="beat" id="b4h" style="top:140px"><div class="eyebrow">04 · The rule</div><h1>A screenshot <em class="red">is not a test.</em></h1></div>
+<div class="beat" id="b4n" style="top:560px"><p class="note" style="font-size:36px">Unit tests said the connect button worked. Production had <b>zero successful connections, ever.</b></p><p class="note" style="font-size:36px;margin-top:40px">Now every deploy ends with a signed-in walk. <b>Each primary button must reach its outcome.</b></p></div>
+<div class="beat" id="sig" style="top:1140px"></div>
+
+<script src="base.js"></script>
+<script>
+const D = 13, B = [0, 3.0, 6.6, 10.0, D], META = { no: '06', of: '10', series: 'Enterprise agents are hard' };
+const lerp = (a, b, u) => a + (b - a) * u;
+function draw(t, b) {
+  vis('b1h', 0, B[1], t); vis('b1l', .6, B[1], t);
+  const uiV = Math.min(1, 1 - seg(t, B[2] - .35, B[2]));
+  $('ui').style.opacity = uiV;
+  // beat 1: six flashes, six stamps
+  const n = Math.min(6, 1 + Math.floor(t / .45)); const fp = (t % .45) / .45;
+  $('flash').style.opacity = t < B[1] - .2 ? (fp < .12 ? (.55 * (1 - fp / .12)).toFixed(2) : 0) : 0;
+  $('stamp').textContent = 'Done · ' + n + ' of 6'; $('stamp').style.opacity = t < B[1] ? 1 : 1 - seg(t, B[1], B[1] + .3);
+  // beat 2: cursor clicks Mumbai, nothing changes
+  vis('b2h', B[1], B[2], t); vis('b2c', B[1] + 1.4, B[2], t);
+  const cu = seg(t, B[1] + .1, B[1] + .9), clicked = t > B[1] + 1.0 && t < B[2];
+  const cx = lerp(820, 340, cu), cy = lerp(1000, 512, cu);
+  const press = t > B[1] + .95 && t < B[1] + 1.1 ? .86 : 1;
+  $('cur').style.left = cx + 'px'; $('cur').style.top = cy + 'px'; $('cur').style.transform = `scale(${press})`;
+  $('cur').style.opacity = t > B[1] && t < B[2] - .2 ? 1 : 0;
+  $('fa').className = 'f' + (clicked ? '' : ' on'); $('fc').className = 'f' + (clicked ? ' on' : '');
+  $('dead').style.opacity = t > B[1] + 1.2 && t < B[2] ? Math.min(1, 1 - seg(t, B[2] - .35, B[2])) : 0;
+  // beat 3: the walk lights each control
+  vis('b3h', B[2], B[3], t); vis('walk', B[2] + .1, B[3], t); vis('b3l', B[2] + 2.2, B[3], t);
+  for (let i = 0; i < 5; i++) { const on = t > B[2] + .5 + i * .42; const cur = on && t < B[2] + .92 + i * .42; $('w' + i).className = 'wr' + (on ? ' on' : '') + (cur ? ' cur' : ''); }
+  vis('b4h', B[3], D - .05, t); vis('b4n', B[3] + .3, D - .05, t); vis('sig', B[3] + 1.4, D - .05, t);
+}
+boot();
+</script></body></html>

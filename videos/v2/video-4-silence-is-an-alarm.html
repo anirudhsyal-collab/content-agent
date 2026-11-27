@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Silence is an alarm</title>
+<link rel="stylesheet" href="../fonts.css"><link rel="stylesheet" href="base.css">
+<style>
+.lbl{font:500 20px var(--mono);letter-spacing:.12em;text-transform:uppercase;fill:#a9afc2}
+.clock{position:absolute;right:72px;top:930px;text-align:right}
+.box{position:absolute;border-radius:8px;border:2px solid;background:rgba(12,15,26,.9)}
+.box .bk{font:500 22px var(--mono);letter-spacing:.14em;text-transform:uppercase;position:absolute;left:28px;top:24px}
+.box .st{position:absolute;right:24px;top:20px}
+</style></head><body>
+<div class="glow"></div>
+<svg class="stage" width="1080" height="1350"><g id="lanes"></g><g id="grid"></g></svg>
+
+<div class="beat" id="b1h" style="top:140px"><div class="eyebrow">01 · The night before a demo</div><h1>Nothing crashed. <em class="red">Nothing moved.</em></h1></div>
+<div class="clock" id="b1c"><div class="big" style="font-size:130px;color:var(--red)"><span id="hrs">0.0</span><small>h</small></div><div class="mono">every agent idle</div></div>
+<div class="beat lede" id="b1l" style="top:1110px">No error. No alert. <b>Just silence.</b></div>
+
+<div class="beat" id="b2h" style="top:140px"><div class="eyebrow">02 · Why nobody noticed</div><h1>The watchdog lived <em>inside</em> the thing it watched.</h1></div>
+<div id="b2d">
+  <div class="box" id="orch" style="left:140px;top:560px;width:800px;height:400px"><span class="bk">Orchestrator</span><span class="tag green st" id="ost">Running</span>
+    <div class="box" id="wd" style="left:220px;top:150px;width:360px;height:180px"><span class="bk" style="font-size:20px">Watchdog</span><span class="tag green st" id="wst" style="top:100px;right:auto;left:28px">Watching</span></div></div>
+</div>
+<div class="beat lede" id="b2l" style="top:1040px">When the orchestrator stopped, <b>its watcher stopped with it.</b></div>
+
+<div class="beat" id="b3h" style="top:140px"><div class="eyebrow">03 · Agent to agent</div><h1>1 order in 22 <em class="red">vanished.</em></h1></div>
+<div class="beat" id="b3n" style="top:900px"><div class="big" style="color:var(--red);font-size:120px"><span id="lost">0</span><small>of 3,704 orders</small></div><div class="sub">never acknowledged. Queued, eaten by a dialog, or written to the wrong channel.</div></div>
+
+<div class="beat" id="b4h" style="top:140px"><div class="eyebrow">04 · Rules, as code</div><h1>Silence <em>is an alarm.</em></h1></div>
+<div class="beat pillars" id="b4p" style="top:440px">
+  <div class="pl"><span class="no">01</span><div class="t">Supervise from outside<small>A separate service with its own heartbeat. When it goes quiet, that's an alarm too.</small></div></div>
+  <div class="pl"><span class="no">02</span><div class="t">Every order waits for an ACK<small>Logged as ORDER, then ACK, else resent. Queued is not read.</small></div></div>
+  <div class="pl"><span class="no">03</span><div class="t">One inbox per agent<small>Two channels "for redundancy" is how messages die.</small></div></div>
+</div>
+<div class="beat" id="sig" style="top:1140px"></div>
+
+<script src="base.js"></script>
+<script>
+const D = 13, B = [0, 3.0, 6.6, 10.0, D], META = { no: '05', of: '10', series: 'Enterprise agents are hard' };
+// heartbeat lanes
+const NAMES = ['Orchestrator', 'Builder 1', 'Builder 2', 'Builder 3', 'Builder 4', 'Reviewer'];
+const LX0 = 330, LX1 = 1008, lanes = NAMES.map((n, i) => {
+  const y = 480 + i * 74;
+  el('text', { x: 72, y: y + 7, class: 'lbl' }, $('lanes')).textContent = n;
+  el('line', { x1: LX0, y1: y, x2: LX1, y2: y, stroke: '#1f2433', 'stroke-width': 2 }, $('lanes'));
+  return { y, p: el('polyline', { fill: 'none', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, $('lanes')), stop: .9 + i * .14 };
+});
+function beatY(x, ph) { const k = ((x / 120) + ph) % 1; return k > .42 && k < .5 ? -26 * Math.sin((k - .42) / .08 * Math.PI) * (k < .46 ? 1 : -.5) : 0; }
+// order grid: 3,704 cells, 170 lost
+const COLS = 104, cells = [], lost = new Set(); let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+while (lost.size < 170) lost.add(Math.floor(r() * 3704));
+const lostOrder = [...lost];
+for (let i = 0; i < 3704; i++) { const c = el('rect', { x: 72 + (i % COLS) * 9, y: 460 + Math.floor(i / COLS) * 11, width: 7, height: 8, rx: 1.5, fill: '#2b3144' }, $('grid')); cells.push(c); }
+function draw(t, b) {
+  vis('b1h', 0, B[1], t); vis('b1c', 0, B[1], t); vis('b1l', .5, B[1], t);
+  $('lanes').style.opacity = 1 - seg(t, B[1] - .3, B[1] + .1);
+  lanes.forEach((L, i) => {
+    const pts = [], stopX = LX0 + (LX1 - LX0) * Math.min(1, L.stop / 2.2), head = LX0 + (LX1 - LX0) * Math.min(1, t / 2.2);
+    for (let x = LX0; x <= head; x += 6) pts.push(x + ',' + (L.y + (x < stopX ? beatY(x - LX0, i * .17) : 0)));
+    L.p.setAttribute('points', pts.join(' ')); L.p.setAttribute('stroke', t > L.stop ? '#f2726a' : '#8ea6ff');
+  });
+  $('hrs').textContent = (5 * seg(t, .9, 2.6)).toFixed(1);
+  vis('b2h', B[1], B[2], t); vis('b2d', B[1] + .1, B[2], t); vis('b2l', B[1] + 1.5, B[2], t);
+  const o = t > B[1] + .9, w = t > B[1] + 1.4;
+  $('orch').style.borderColor = o ? '#2b3144' : 'rgba(82,201,143,.5)'; $('ost').className = 'tag st ' + (o ? 'red' : 'green'); $('ost').textContent = o ? 'Stopped' : 'Running';
+  $('wd').style.borderColor = w ? '#2b3144' : 'rgba(82,201,143,.5)'; $('wst').className = 'tag st ' + (w ? 'red' : 'green'); $('wst').textContent = w ? 'Stopped with it' : 'Watching';
+  vis('b3h', B[2], B[3], t); vis('b3n', B[2] + .4, B[3], t);
+  $('grid').style.opacity = Math.min(seg(t, B[2], B[2] + .4), 1 - seg(t, B[3] - .35, B[3]));
+  const k = Math.round(170 * seg(t, B[2] + .4, B[2] + 2.2));
+  $('lost').textContent = k;
+  lostOrder.forEach((idx, j) => cells[idx].setAttribute('fill', j < k ? '#f2726a' : '#2b3144'));
+  vis('b4h', B[3], D - .05, t); vis('b4p', B[3] + .3, D - .05, t); vis('sig', B[3] + 1.4, D - .05, t);
+}
+boot();
+</script></body></html>

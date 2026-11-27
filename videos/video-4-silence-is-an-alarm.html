@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:#070a12;font-family:-apple-system,"SF Pro Display",Helvetica,Arial,sans-serif;color:#e8ecf4}
+  body::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 700px at 50% 35%,rgba(251,191,36,.08),transparent 70%)}
+  .eyebrow{position:absolute;top:96px;left:96px;font-size:26px;letter-spacing:.34em;color:#7d8aa5;text-transform:uppercase;font-weight:500}
+  h1{position:absolute;top:150px;left:96px;font-size:80px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+  h1 .acc{color:#fbbf24}
+  .box{position:absolute;top:420px;left:140px;width:800px;height:420px;border:2px solid rgba(139,151,176,.35);border-radius:22px;background:rgba(18,24,38,.6)}
+  .boxlabel{position:absolute;top:444px;left:176px;font-size:24px;letter-spacing:.28em;text-transform:uppercase;color:#5c6880;font-weight:600}
+  svg{position:absolute;top:470px;left:140px}
+  #ring{position:absolute;top:400px;left:120px;width:840px;height:460px;border:3px solid #fbbf24;border-radius:30px;pointer-events:none}
+  .stat{position:absolute;top:920px;left:0;right:0;text-align:center;font-weight:200;font-size:120px;letter-spacing:-.02em;color:#fbbf24;font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(251,191,36,.3)}
+  .statsub{position:absolute;top:1070px;left:0;right:0;text-align:center;font-size:30px;letter-spacing:.26em;text-transform:uppercase;color:#7d8aa5}
+  .foot{position:absolute;bottom:88px;left:0;right:0;text-align:center;font-size:30px;color:#8b97b0}
+  .foot b{color:#e8ecf4;font-weight:600}
+</style></head><body>
+<div class="eyebrow">Multi-agent systems · 05</div>
+<h1>Silence is an <span class="acc">alarm</span>.</h1>
+<div class="box"></div><div class="boxlabel">Agent heartbeat</div>
+<svg width="800" height="320" viewBox="0 0 800 320"><path id="ecg" fill="none" stroke="#4ade80" stroke-width="4"/></svg>
+<div id="ring"></div>
+<div class="stat">5 hours</div>
+<div class="statsub">every agent idle · nobody noticed</div>
+<div class="foot">A watcher <b>inside</b> the thing it watches dies with it. Supervise from outside.</div>
+<script>
+const T=parseFloat(new URLSearchParams(location.search).get('t')||0), D=3.4, p=(T%D)/D;
+// ECG trace scrolls left, cyclic. Pattern: pulses then flatline, period = full width
+const W=800, mid=180, path=document.getElementById('ecg');
+function yAt(u){ // u in 0..1 across one pattern period: 3 pulses in first half, flat second half
+  const s=u%1;
+  if(s<.5){const b=(s*6)%1, inPulse=(s*6)<6;
+    if(b<.08)return mid-10;
+    if(b<.16)return mid-150*Math.sin((b-.08)/.08*Math.PI);
+    if(b<.24)return mid+40*Math.sin((b-.16)/.08*Math.PI);
+    return mid;}
+  return mid; // flatline
+}
+let dstr='';
+for(let x=0;x<=W;x+=4){const u=(x/W+p)%1; dstr+=(x===0?'M':'L')+x+','+yAt(u).toFixed(1);}
+path.setAttribute('d',dstr);
+// color: green where pulsing, amber-grey flatline portions handled visually by ring pulse instead
+// outside alarm ring pulses cyclically
+const ring=document.getElementById('ring');
+const pulse=.5+.5*Math.sin(p*2*Math.PI*2);
+ring.style.opacity=(.25+.55*pulse).toFixed(2);
+ring.style.boxShadow=`0 0 ${30+50*pulse}px rgba(251,191,36,${.25+.35*pulse})`;
+</script></body></html>
