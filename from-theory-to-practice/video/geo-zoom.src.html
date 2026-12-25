@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geospatial intelligence · from the country to one street corner</title>
+/*FONTS*/
+<style>
+:root{--bg:#07090f;--line:#1f2433;--line-2:#2b3144;--ink:#eef0f6;--ink-2:#a9afc2;--ink-3:#6f7790;--accent:#6ea6ff;--green:#52c98f;--red:#f2726a;--amber:#f0a63c;--yellow:#ffcf3a;
+--sans:"Hanken Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--panel:clamp(400px,36vw,540px);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 65% at 70% 42%,rgba(111,147,255,.14),transparent 72%),radial-gradient(45% 55% at 94% 92%,rgba(150,110,255,.09),transparent 70%)}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:26px 44px 0;z-index:5}
+.brand{font-size:14px;font-weight:500;white-space:nowrap}.brand span{color:var(--ink-3);font-weight:400;margin-left:10px}
+.top-r{display:flex;gap:18px;align-items:center}
+.count{font:500 12px var(--mono);letter-spacing:.14em;color:var(--ink-3)}.count b{color:var(--ink);font-weight:500}
+.lnk{all:unset;cursor:pointer;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px dashed var(--line-2);padding-bottom:2px}
+.lnk:hover{color:var(--ink)}.lnk:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+.bar{position:fixed;left:0;top:0;height:2px;background:var(--accent);box-shadow:0 0 12px rgba(110,166,255,.6);transition:width .6s cubic-bezier(.2,.7,.2,1);z-index:6}
+.rail{position:fixed;left:44px;bottom:30px;display:flex;gap:6px;z-index:5}
+.rail button{all:unset;cursor:pointer;width:22px;height:3px;padding:8px 0;background-clip:content-box;background-color:var(--line-2);transition:background-color .3s,width .3s}
+.rail button.on{background-color:var(--accent);width:34px}.rail button:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.hint{position:fixed;left:44px;bottom:56px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);z-index:5}
+.nav{position:fixed;right:40px;bottom:24px;display:flex;gap:8px;z-index:5}
+.nav button{all:unset;cursor:pointer;width:40px;height:40px;border:1px solid var(--line-2);border-radius:50%;display:grid;place-items:center;color:var(--ink-2);background:rgba(7,9,15,.6)}
+.nav button:hover{border-color:var(--accent);color:var(--ink)}.nav button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.panel{position:fixed;left:0;top:0;bottom:0;width:var(--panel);padding:84px 44px 84px;display:flex;flex-direction:column;justify-content:center;z-index:4;overflow:hidden;background:linear-gradient(90deg,rgba(7,9,15,.97) 0%,rgba(7,9,15,.9) 78%,rgba(7,9,15,0) 100%)}
+.panel-in{transition:opacity .3s ease,transform .3s ease}.panel-in.out{opacity:0;transform:translateY(10px)}
+.eyebrow{font:500 11.5px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font-weight:300;font-size:clamp(26px,2.5vw,40px);line-height:1.1;letter-spacing:-.03em;margin:14px 0 0;text-wrap:balance}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--accent);font-size:1.08em}
+h2{font-weight:300;font-size:26px;letter-spacing:-.02em;margin:10px 0 0}
+.lede{color:var(--ink-2);font-size:clamp(14.5px,1.05vw,16px);line-height:1.55;margin:12px 0 0;max-width:46ch}.lede b{color:var(--ink);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--line-2)}
+.stats div{padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}.stats div:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+.stats b{display:block;font-weight:200;font-size:clamp(26px,2.3vw,36px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats b.a{color:var(--amber)}.stats b.g{color:var(--green)}.stats b.b{color:var(--accent)}
+.stats div>span{display:block;margin-top:6px;color:var(--ink-2);font-size:12.5px;line-height:1.35}
+.list{margin-top:14px;border-top:1px solid var(--line-2)}
+.li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);opacity:0;animation:rise .5s cubic-bezier(.2,.7,.2,1) forwards}
+.li .sw{width:10px;height:10px;border-radius:2px;align-self:center;transform:rotate(45deg) scale(.85)}
+.li .t{font-size:14.5px;color:var(--ink);font-weight:500}.li .t small{display:block;font-weight:400;color:var(--ink-3);font-size:12.5px;margin-top:2px;line-height:1.4}
+.li .n{font:300 14px var(--mono);white-space:nowrap;color:var(--ink-2)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.take{margin-top:14px;padding-left:14px;border-left:2px solid var(--accent);font-size:14.5px;line-height:1.5;max-width:48ch}
+.take small{display:block;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.tag{display:inline-block;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-3);margin-left:6px;vertical-align:middle;white-space:nowrap}
+.tag.m{border-color:rgba(82,201,143,.4);color:var(--green)}.tag.d{border-color:rgba(255,207,58,.35);color:var(--yellow)}.tag.e{border-style:dashed;border-color:rgba(240,166,60,.45);color:var(--amber)}
+.fine{margin:10px 0 0;color:var(--ink-3);font-size:12px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--accent);color:#07131f;box-shadow:0 0 28px rgba(110,166,255,.35)}
+.btn.ghost{border:1px solid var(--line-2);color:var(--ink-2)}.btn.ghost:hover{border-color:var(--accent);color:var(--ink)}.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.stage{position:fixed;inset:0;z-index:1}
+.stage svg{position:absolute;left:var(--panel);top:70px;width:calc(100% - var(--panel) - 40px);height:calc(100% - 150px);overflow:visible}
+.zl{position:fixed;top:74px;left:calc(var(--panel) + (100vw - var(--panel)) / 2);transform:translateX(-50%);z-index:5;font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);padding:8px 14px;border:1px solid rgba(110,166,255,.35);border-radius:999px;background:rgba(7,9,15,.78);white-space:nowrap}
+.legend{position:fixed;right:40px;top:120px;display:grid;gap:7px;z-index:5;padding:8px 12px;border-radius:10px;background:rgba(7,9,15,.66);font-size:12.5px;color:var(--ink-2);text-align:right}
+.legend div{display:flex;gap:9px;align-items:center;justify-content:flex-end}.legend i{width:9px;height:9px;flex:none;border-radius:2px;transform:rotate(45deg) scale(.85)}.legend i.c{border-radius:50%;transform:none}
+.tip{position:fixed;z-index:7;pointer-events:none;padding:6px 10px;border-radius:8px;background:rgba(10,13,22,.94);border:1px solid rgba(238,240,246,.18);font-size:12.5px;white-space:nowrap}
+.tip small{display:block;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:2px}
+.plan{position:fixed;inset:0;z-index:20;background:rgba(5,7,12,.9);backdrop-filter:blur(10px);display:grid;place-items:center;padding:24px;overflow:auto}
+.plan-in{max-width:720px;width:100%;animation:rise .32s ease-out both}
+.pr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--ink-2)}
+.pr:first-of-type{border-top:1px solid var(--line-2);margin-top:16px}
+.pr span:first-child{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-top:3px}
+.pr b{color:var(--ink);font-weight:500}.pr code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+/* map */
+svg *{vector-effect:non-scaling-stroke}
+.india{fill:#10141f;stroke:#2b3144;stroke-width:1}
+.dist{fill:#131a2b;stroke:#33405e;stroke-width:1;opacity:0;transition:opacity .6s}
+.state-hi{fill:rgba(110,166,255,.5);stroke:var(--accent);stroke-width:1.5;transition:opacity .6s}
+.hex{stroke-width:1;opacity:0;transition:opacity .6s .3s}
+.hex.none{fill:none;stroke:#27304a}.hex.ig{fill:rgba(111,119,144,.22);stroke:#4a5370}.hex.mo{fill:rgba(110,166,255,.3);stroke:var(--accent)}.hex.cm{fill:rgba(240,166,60,.42);stroke:var(--amber);cursor:pointer}
+.hex.focus{stroke-width:2.5}
+.store{opacity:0;transition:opacity .5s .5s}.store.t{fill:var(--accent)}.store.r{fill:#c9ced9}
+.scan{fill:none;stroke:var(--green);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.ping{fill:none;stroke:var(--accent);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+svg.l0 .ping{display:block}svg:not(.l0) .ping{display:none}
+svg.l1 .dist,svg.l2 .dist,svg.l3 .dist{opacity:1}svg.l1 .hex,svg.l2 .hex,svg.l3 .hex{opacity:1}
+svg:not(.l0) .state-hi{opacity:0}
+svg.l2 .store,svg.l3 .store{opacity:1}
+svg.l2 .hex:not(.focus),svg.l3 .hex:not(.focus){opacity:.35}
+svg.l3 .scan{animation:scan 2.4s ease-out infinite}
+@keyframes scan{0%{transform:scale(.1);opacity:.9}100%{transform:scale(1);opacity:0}}
+svg.l3 .store.t{fill:var(--green)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}.ping,.scan{animation:none!important}}
+@media (max-width:760px){
+ .top{padding:14px 18px 0}.brand span,.hint,.lnk.w-l,.legend{display:none}
+ .stage svg{left:10px;top:48px;width:calc(100% - 20px);height:calc(34vh - 20px)}
+ .zl{top:calc(34vh + 20px);left:50%;font-size:10px;padding:5px 10px}
+ .panel{top:calc(34vh + 50px);width:100%;padding:8px 20px 70px;justify-content:flex-start;background:var(--bg)}
+ h1{font-size:22px;margin-top:8px}.lede{font-size:13.5px;margin-top:8px}.stats{margin-top:10px}.stats div{padding:7px 10px 7px 0}.stats b{font-size:23px}.stats div>span{font-size:12px;margin-top:3px}
+ .list{margin-top:8px}.li{padding:6px 0}.li .t{font-size:13.5px}.li .t small{display:none}.take{margin-top:10px;font-size:13.5px}.row{margin-top:10px}.btn{padding:9px 14px;font-size:13.5px}.fine{display:none}
+ .rail{left:20px;bottom:22px}.rail button{width:16px}.rail button.on{width:24px}.nav{right:16px;bottom:12px}
+.tall .row,.tall .nav,.tall .lnk{display:none!important}.tall .rail{display:none!important}.tall .panel{padding-bottom:14px!important}.t45 .theory{margin-top:8px;padding:6px 12px}.t45 .stats{margin-top:8px}.t45 .stats div{padding:6px 10px 6px 0}.t45 .take{margin-top:10px}.t45 .lede{display:none}.t45 .li{padding:4px 0}
+.tall .stage svg{height:calc(var(--sh) - 20px)}.tall .zl{top:calc(var(--sh) + 20px)}.tall .panel{top:calc(var(--sh) + 50px);padding:10px 26px 60px}
+.t916 h1{font-size:29px;margin-top:12px}.t916 .lede{font-size:15.5px;margin-top:12px}.t916 .stats{margin-top:16px}.t916 .stats div{padding:11px 12px 11px 0}.t916 .stats b{font-size:31px}.t916 .stats div>span{font-size:13.5px}.t916 .li{padding:10px 0}.t916 .li .t{font-size:15.5px}.t916 .take{font-size:15.5px;margin-top:16px}.t916 .list{margin-top:14px}
+
+}
+@media (max-height:760px) and (min-width:761px){.hint{display:none}.li .t small{font-size:12px;margin-top:1px}.panel{padding-top:66px;padding-bottom:66px}h1{font-size:clamp(24px,2.2vw,31px);margin-top:10px}.lede{font-size:14px;margin-top:8px}.stats{margin-top:10px}.stats div{padding:7px 14px 7px 0}.stats b{font-size:25px}.list{margin-top:8px}.li{padding:6px 0}.take{margin-top:10px;font-size:13.5px}.row{margin-top:10px}.fine{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="stage"><svg id="map" class="l0" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+<div class="glow"></div>
+<div class="bar" id="bar"></div>
+<header class="top"><div class="brand">Geospatial intelligence <span>Anirudh Syal · from the country to one street corner</span></div>
+<div class="top-r"><button class="lnk" id="playBtn" type="button">Play</button><button class="lnk w-l" id="srcBtn" type="button">Sources &amp; method</button><div class="count"><b id="cur">01</b> / <span id="tot">05</span></div></div></header>
+<main class="panel"><div class="panel-in" id="panel" aria-live="polite"></div></main>
+<div class="zl" id="zl"></div>
+<div class="legend" id="legend"></div>
+<div class="tip" id="tip" hidden></div>
+<div class="plan" id="plan" hidden role="dialog" aria-modal="true" aria-label="Proof"><div class="plan-in" id="planIn"></div></div>
+<div class="hint">&rarr; or space to continue &middot; P play &middot; F full screen</div>
+<nav class="rail" id="rail" aria-label="Scenes"></nav>
+<div class="nav"><button id="prev" aria-label="Previous scene"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg></button><button id="next" aria-label="Next scene"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+<script id="geo" type="application/json">/*GEO*/</script>
+<script>
+(function(){'use strict';
+const G=JSON.parse(document.getElementById('geo').textContent);
+const $=(i)=>document.getElementById(i);const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const K=0.94,X=(lng)=>+(lng*K).toFixed(4),Y=(lat)=>+(-lat).toFixed(4);
+const dpath=(rings)=>rings.map(r=>{let s='M'+X(r[0])+' '+Y(r[1]);for(let i=2;i<r.length;i+=2)s+='L'+X(r[i])+' '+Y(r[i+1]);return s+'Z';}).join('');
+const T={m:'<span class="tag m">Measured</span>',d:'<span class="tag d">Derived</span>',e:'<span class="tag e">Illustrative</span>'};
+/* hexes over the state */
+function inside(lng,lat){let c=false;for(const d of G.kerala)for(const r of d.rings){let ins=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const xi=r[i],yi=r[i+1],xj=r[j],yj=r[j+1];if((yi>lat)!==(yj>lat)&&lng<(xj-xi)*(lat-yi)/(yj-yi)+xi)ins=!ins;}if(ins)c=!c;}return c;}
+const HR=0.125,hexes=[];let row=0;for(let lat=8.15;lat<12.9;lat+=1.5*HR,row++){for(let lng=74.8+(row%2?HR*0.866/K:0);lng<77.5;lng+=1.732*HR/K){if(inside(lng,lat))hexes.push({lng,lat});}}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const order=hexes.map((h,i)=>i).sort(()=>rnd()-.5);
+const TR=['cm','cm','cm','cm','cm','cm','mo','mo','mo','mo','mo'];for(let i=0;i<16;i++)TR.push('ig');
+order.slice(0,27).forEach((hi,i)=>hexes[hi].t=TR[i]);
+const cms=hexes.filter(h=>h.t==='cm');const F=cms.slice().sort((a,b)=>Math.abs(a.lat-10)-Math.abs(b.lat-10))[0];F.focus=true;
+const hexPts=(h)=>{let s='';for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);s+=(k?'L':'M')+(X(h.lng)+HR*K*Math.cos(a)).toFixed(4)+' '+(Y(h.lat)+HR*Math.sin(a)).toFixed(4);}return s+'Z';};
+const stores=[];for(let i=0;i<12;i++){const a=rnd()*6.283,rr=Math.sqrt(rnd())*HR*.72;stores.push({x:X(F.lng)+rr*K*Math.cos(a),y:Y(F.lat)+rr*Math.sin(a),t:i<3});}
+const kc=[X(76.2),Y(10.5)];
+const map=$('map');
+map.innerHTML='<path class="india" d="'+dpath(G.india)+'"/><path class="state-hi" d="'+G.kerala.map(d=>dpath(d.rings)).join('')+'"/><circle class="ping" cx="'+kc[0]+'" cy="'+kc[1]+'" r="1.1"/>'+G.kerala.map(d=>'<path class="dist" data-n="'+d.name+'" d="'+dpath(d.rings)+'"/>').join('')+hexes.map((h,i)=>'<path class="hex '+(h.t||'none')+(h.focus?' focus':'')+'" data-i="'+i+'" d="'+hexPts(h)+'"/>').join('')+'<circle class="scan" cx="'+X(F.lng)+'" cy="'+Y(F.lat)+'" r="'+(HR*1.1)+'"/>'+stores.map(s=>'<circle class="store '+(s.t?'t':'r')+'" cx="'+s.x.toFixed(4)+'" cy="'+s.y.toFixed(4)+'" r="0.006"/>').join('');
+const VB=[[61.5,-38.6,32,33.2],[69.5,-13.15,4.6,5.3],[X(F.lng)-.26,Y(F.lat)-.2,.52,.4]];
+let vb=VB[0].slice(),anim=null;map.setAttribute('viewBox',vb.join(' '));
+function setVB(t){if(anim)cancelAnimationFrame(anim);if(RM){vb=t.slice();map.setAttribute('viewBox',vb.join(' '));return;}const f=vb.slice(),s=performance.now(),D=1400;(function step(n){let p=Math.min(1,(n-s)/D);p=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;vb=f.map((v,i)=>v+(t[i]-v)*p);map.setAttribute('viewBox',vb.join(' '));if(p<1)anim=requestAnimationFrame(step);})(s);}
+const D=0.72,P=3/12,O=D*(1-P);
+const S=[
+{lv:0,z:0,zl:'The country · 30+ states',eb:'The question every network asks',h:'Where should the next store <em>go</em>?',
+ le:'One tyre brand’s national network, every tyre shop on the map, ours and the rivals’. Demand is not spread evenly, and neither is our presence. The gap between the two is the plan.',
+ st:[['~5,800','store records, ours and rivals’ '+T.m,''],['~1,300','hexagon clusters across 30+ states '+T.d,''],['~70','clusters worth acting on '+T.d,'a'],['~1,000','clusters to leave alone for now '+T.d,'']],
+ tk:['We recommend · first','Stop planning by state or city. Plan by cluster: a hexagon small enough to be one catchment.'],
+ lg:[['c','#6ea6ff','The state we zoom into']]},
+{lv:1,z:1,zl:'One state · about 25 clusters',eb:'Zoom 1 · one state',h:'A handful of clusters here are <em>cannot</em> miss',
+ le:'Each hexagon is scored twice: how much demand it holds, and how much of it is ours. Multiply demand by the share we do not have, and the map sorts itself.',
+ li:[['#f0a63c','Cannot miss','Strong demand, we are present but thin','few'],['#6ea6ff','Monitor and watch','Moderate demand or balanced presence','few'],['#6f7790','Ignore for now','Low demand','most']],
+ tk:['We recommend · this quarter','Put the first money into those few. They are markets we already entered and under-served.'],
+ fine:'Counts are rounded. Hexagon positions on this map are placed for illustration '+T.e,
+ lg:[['','#f0a63c','Cannot miss'],['','#6ea6ff','Monitor'],['','#6f7790','Ignore for now']]},
+{lv:2,z:2,zl:'One cluster · 12 stores',eb:'Zoom 2 · one cluster',h:'Twelve stores. Three are <em>ours</em>',
+ le:'Inside one hexagon the arithmetic is small enough to check by eye. Demand is high. We hold a quarter of the doors. Most of the opportunity is still on the table.',
+ st:[[D.toFixed(2),'demand index, from review volume '+T.e,''],['25%','presence: 3 of 12 stores are ours '+T.e,'b'],[O.toFixed(2),'opportunity = demand × (1 − presence) '+T.d,'a'],['Cannot miss','the track the rule assigns '+T.d,'a']],
+ tk:['We recommend · per cluster','Raise density and local marketing here before opening anywhere new.'],
+ fine:'This cluster’s stores and scores are an example, not a real location '+T.e,
+ lg:[['c','#6ea6ff','Our store'],['c','#c9ced9','Rival store']]},
+{lv:3,z:2,zl:'The same cluster · scanned',eb:'Zoom 3 · what an AI scan adds',h:'A count tells you where. A scan tells you <em>why</em>',
+ le:'Today the engine scores a cluster from how many reviews it has. An agent can read what those reviews say, and keep reading every week.',
+ li:[['#52c98f','What people ask for','Reads review text, not only the count: service gaps, stock, waiting time',''],['#52c98f','What rivals just did','Re-scans listings on a schedule and flags new openings and closures',''],['#52c98f','Whether our own stores are findable','Checks each listing’s category, hours, photos and pin',''],['#52c98f','What to do, with the proof','Says it in plain words, shows the rows, proposes one action and waits for a yes','']],
+ tk:['We recommend · next build','Add the scan on top of the scoring. Keep every figure tagged: measured, derived or estimated.'],
+ fine:'This scene is a recommendation, not a result. Nothing here has been run on this example '+T.e,
+ lg:[['c','#52c98f','Our store, scanned'],['c','#c9ced9','Rival store']]},
+{lv:1,z:1,zl:'One state · the plan',eb:'What this adds up to',h:'From a report to a <em>standing</em> answer',
+ le:'The scoring already turns a national network into a short list. The scan turns that list into something that stays current and explains itself.',
+ li:[['#6ea6ff','Today','Cluster every store, score demand and presence, sort into tracks','Built'],['#f0a63c','Next','Scan each priority cluster weekly: reviews, rivals, our own listings','To build'],['#f0a63c','Then','Ask in plain words, zoom from country to store, see the proof','To build'],['#6f7790','Still missing','Sales or footfall to test that review volume really tracks demand','Open']],
+ tk:['We recommend · who does what','Pick one state. Run the scan on its cannot-miss clusters for four weeks. Compare what it flags with what the field team already knows.'],
+ lg:[['','#f0a63c','Cannot miss'],['','#6ea6ff','Monitor'],['','#6f7790','Ignore for now']]}
+];
+let cur=0,timer=null,playing=false;const panel=$('panel'),rail=$('rail');
+$('tot').textContent=String(S.length).padStart(2,'0');
+S.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Scene '+(i+1));b.onclick=()=>{stop();go(i);};rail.appendChild(b);});
+function render(){const s=S[cur];
+ panel.innerHTML='<div class="eyebrow">'+s.eb+'</div><h1>'+s.h+'</h1><p class="lede">'+s.le+'</p>'+(s.st?'<div class="stats">'+s.st.map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>':'')+(s.li?'<div class="list">'+s.li.map((x,i)=>'<div class="li" style="animation-delay:'+(.5+i*.25)+'s"><span class="sw" style="background:'+x[0]+'"></span><span class="t">'+x[1]+'<small>'+x[2]+'</small></span><span class="n">'+x[3]+'</span></div>').join('')+'</div>':'')+'<div class="take"><small>'+s.tk[0]+'</small>'+s.tk[1]+'</div>'+(s.fine?'<p class="fine">'+s.fine+'</p>':'')+'<div class="row"><button class="btn primary" id="pfBtn" type="button">See the proof</button>'+(cur<S.length-1?'<button class="btn ghost" id="nxBtn" type="button">Zoom in &rarr;</button>':'')+'</div>';
+ if(cur===3||cur===4){const n=$('nxBtn');if(n)n.innerHTML='Next &rarr;';}
+ map.setAttribute('class','l'+s.lv);setVB(VB[s.z]);$('zl').textContent=s.zl;
+ $('legend').innerHTML=s.lg.map(l=>'<div>'+l[2]+'<i class="'+l[0]+'" style="background:'+l[1]+'"></i></div>').join('');
+ $('pfBtn').onclick=()=>{stop();proof();};const n=$('nxBtn');if(n)n.onclick=()=>{stop();go(cur+1);};
+ $('cur').textContent=String(cur+1).padStart(2,'0');$('bar').style.width=((cur+1)/S.length*100)+'%';[...rail.children].forEach((b,i)=>b.classList.toggle('on',i===cur));}
+function go(i){if(i<0||i>=S.length||i===cur)return;panel.classList.add('out');setTimeout(()=>{cur=i;render();panel.classList.remove('out');},260);}
+function show(html){$('planIn').innerHTML=html+'<div class="row"><button class="btn ghost" id="pfClose" type="button">&larr; Back to the map</button></div>';$('plan').hidden=false;$('pfClose').onclick=()=>$('plan').hidden=true;$('pfClose').focus();}
+function proof(){show('<div class="eyebrow">The proof · the arithmetic</div><h2>How a cluster gets its track</h2><div class="pr"><span>Demand</span><div><code>( log(reviews) − min ) / ( max − min )</code><br>Review volume per cluster, log-scaled so a few metro clusters do not swamp the rest, then set between 0 and 1.</div></div><div class="pr"><span>Presence</span><div><code>our stores / all stores in the cluster</code><br>0 is whitespace. 1 is full dominance.</div></div><div class="pr"><span>Opportunity</span><div><code>demand × ( 1 − presence )</code><br>This example: 0.72 × (1 − 0.25) = <b>0.54</b>.</div></div><div class="pr"><span>Tracks</span><div><b>Expand</b>: demand ≥ 0.7, presence 0. <b>Cannot miss</b>: demand ≥ 0.6, presence up to 40%. <b>Defend</b>: demand ≥ 0.6, presence above 40%. <b>Ignore for now</b>: demand below 0.4. <b>Monitor</b>: everything else.</div></div><div class="pr"><span>The country</span><div><b>about 60</b> cannot miss · <b>under 10</b> expand or defend · <b>about 200</b> monitor · <b>about 1,000</b> ignore for now = <b>about 1,300</b> clusters. Figures rounded. '+T.m.replace('Measured','From the study')+'</div></div><div class="pr"><span>This state</span><div>A handful cannot miss, a handful to monitor, the rest ignore for now. About 25 clusters.</div></div>');}
+function sources(){show('<div class="eyebrow">Sources &amp; method</div><h2>What is real here, and what is drawn</h2><div class="pr"><span>Measured</span><div><b>The national figures and the per-state track counts</b> come from one geospatial study of a tyre brand’s national network: about 5,800 records, with 10 mismatched locations removed. Figures are rounded. The network is not named.</div></div><div class="pr"><span>Derived</span><div><b>Clusters and scores</b> are computed: stores are grouped into hexagons, each scored by the three formulas under “See the proof”.</div></div><div class="pr"><span>Illustrative</span><div><b>Where each hexagon sits on this map, and the twelve stores in the example cluster,</b> are placed for illustration. They are not real locations.</div></div><div class="pr"><span>Limits</span><div><b>Review volume is a proxy for demand, not sales.</b> Clusters with fewer than 3 stores are kept but left off action maps. The AI scan scene is a recommendation and has not been run.</div></div><div class="pr"><span>Outlines</span><div>Country and district outlines are public boundary data, simplified.</div></div>');}
+function stop(){playing=false;clearTimeout(timer);$('playBtn').textContent='Play';}
+const PACE=+(new URLSearchParams(location.search).get('pace'))||9;function tick(){timer=setTimeout(()=>{if(!playing)return;if(cur<S.length-1){go(cur+1);tick();}else stop();},PACE*1000);}
+function play(){if(playing){stop();return;}playing=true;$('playBtn').textContent='Pause';if(cur===S.length-1)go(0);tick();}
+$('playBtn').onclick=play;$('srcBtn').onclick=()=>{stop();sources();};$('prev').onclick=()=>{stop();go(cur-1);};$('next').onclick=()=>{stop();go(cur+1);};
+$('plan').addEventListener('click',e=>{if(e.target===$('plan'))$('plan').hidden=true;});
+const tip=$('tip');
+map.addEventListener('click',e=>{const t=e.target;if(t.classList.contains('state-hi')||t.classList.contains('ping')){stop();go(1);}else if(t.classList.contains('cm')&&cur===1){stop();go(2);}});
+map.addEventListener('mousemove',e=>{const t=e.target;let h='';if(cur===0&&t.classList.contains('state-hi'))h='One state, about 25 clusters<small>Tap to zoom in</small>';else if(cur>=1&&t.classList.contains('hex')&&!t.classList.contains('none')){const k=t.classList.contains('cm')?'Cannot miss':t.classList.contains('mo')?'Monitor and watch':'Ignore for now';h=k+(t.classList.contains('cm')&&cur===1?'<small>Tap to open a cluster</small>':'<small>Position illustrative</small>');}else if(cur>=1&&t.classList.contains('dist'))h=t.dataset.n+'<small>District</small>';
+ if(!h){tip.hidden=true;return;}tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';tip.style.top=(e.clientY+14)+'px';});
+map.addEventListener('mouseleave',()=>tip.hidden=true);
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('plan').hidden=true;return;}if(!$('plan').hidden)return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stop();go(cur+1);}else if(e.key==='ArrowLeft'){stop();go(cur-1);}else if(e.key==='p'||e.key==='P')play();else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}});
+const h=parseInt((location.hash||'').slice(1),10);if(h>0&&h<=S.length){cur=h-1;vb=VB[S[cur].z].slice();}
+(function(){const m=/tall=(\d+)/.exec(location.search);if(m){const h=document.documentElement;h.classList.add('tall',innerHeight/innerWidth>1.5?'t916':'t45');h.style.setProperty('--sh',m[1]+'vh');}})();render();if(/autoplay/.test(location.search))play();
+})();
+</script>
+</body></html>
