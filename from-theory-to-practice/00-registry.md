@@ -196,3 +196,4 @@ His rule, 25 Dec: no exact client figures; name the business category and give a
 - **Holds:** rebuilt from the raw recordings. A pause before a later reveal is cut to 1.6 s; the closing hold of each scene is 2.6 s. Films: main 71 s, geo decisions 54 s, agent stack 40 s, four words 38 s, geo zoom 27 s, memory 23 s. Clips are 7 to 10 s; each ends on its full final frame.
 - **YouTube:** `video/youtube/from-theory-to-practice-youtube.mp4` is now 15 min 12 s in seven parts (adds tools, MCP and skills, and six map decisions) with a soft music bed. `...-youtube-no-music.mp4` is the same picture with no sound for the voice edit. The voice-over script has lines and times for all seven parts.
 - **Not proven:** nobody has heard the music. It was tuned by measurement only.
+- **YouTube channel** (his, given 26 Dec 2026): https://www.youtube.com/@anirudhsyal9998. The long video is not kept in git; link it from here once it is live.
